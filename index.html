@@ -289,6 +289,7 @@ textarea{min-height:80px;resize:vertical}
 .chk input{min-height:auto;width:18px;height:18px;accent-color:#6e4126}
 .out{grid-column:1/-1;display:none;background:var(--bg);border:1.5px dashed var(--gold);border-radius:12px;padding:14px}
 .out pre{white-space:pre-wrap;margin:0 0 10px;font:inherit;font-size:15px}
+.zl{background:#0068ff;color:#fff;min-height:44px}
 .note{font-size:13px;color:var(--mute);grid-column:1/-1;margin:0}
 .info dl{margin:0;display:grid;gap:18px}
 .info dt{font-size:14px;color:var(--mute)}
@@ -319,9 +320,9 @@ textarea{min-height:80px;resize:vertical}
       <label><input type="checkbox" id="s1" checked>Photobooth</label><label><input type="checkbox" id="s2" checked>Workshop</label><label><input type="checkbox" id="s3">Đồ uống</label>
     </div></div>
     <label class="full">Ghi chú<textarea id="note" placeholder="Ví dụ: muốn làm nến thơm, cần khung ảnh in tên lớp…"></textarea></label>
-    <button class="btn" type="submit" style="grid-column:1/-1">Tạo yêu cầu đặt chỗ</button>
-    <div class="out" id="out"><pre id="sum"></pre><button class="btn ghost" type="button" id="copy" style="min-height:44px">Sao chép tin nhắn</button></div>
-    <p class="note">Bấm “Tạo yêu cầu”, sao chép tin nhắn rồi gửi qua Zalo 0869 127 529 hoặc <a href="https://www.facebook.com/share/1DkexAknv4/?mibextid=wwXIfr" target="_blank" rel="noopener">nhắn fanpage</a> để được xác nhận chỗ.</p>
+    <button class="btn" type="submit" style="grid-column:1/-1">Đặt chỗ qua Zalo</button>
+    <div class="out" id="out"><p id="st" style="margin:0 0 10px;font-weight:600"></p><pre id="sum"></pre><div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn zl" id="zl" href="https://zalo.me/0869127529" target="_blank" rel="noopener">Mở Zalo của quán</a><button class="btn ghost" type="button" id="copy" style="min-height:44px">Sao chép lại</button></div></div>
+    <p class="note">Bấm “Đặt chỗ qua Zalo”: thông tin được sao chép sẵn và Zalo của quán (0869 127 529) mở ra, bạn chỉ cần dán vào ô chat và gửi. Quán sẽ nhắn lại xác nhận chỗ. Không dùng Zalo? <a href="https://www.facebook.com/share/1DkexAknv4/?mibextid=wwXIfr" target="_blank" rel="noopener">Nhắn fanpage</a>.</p>
   </form>
 </div></section>
 
@@ -371,6 +372,7 @@ const dt=document.getElementById('date');const first=now<open?open:now;dt.min=ld
 const days=Math.ceil((open-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
 document.getElementById('cd').textContent=days>0?`còn ${days} ngày`:'đã mở cửa';
 
+const ZALO='https://zalo.me/0869127529';
 const f=document.getElementById('f'),out=document.getElementById('out'),sum=document.getElementById('sum');
 f.addEventListener('submit',e=>{
   e.preventDefault();
@@ -378,7 +380,13 @@ f.addEventListener('submit',e=>{
   const [y,m,d]=dt.value.split('-');
   const v=id=>document.getElementById(id).value.trim();
   sum.textContent=`Đặt chỗ Fivestars\nTên: ${v('name')}\nSĐT: ${v('phone')}\nThời gian: ${ts.value}, ${d}/${m}/${y}\nSố người: ${v('ppl')}\nDịch vụ: ${sv}\nCombo: ${cb.value}`+(v('note')?`\nGhi chú: ${v('note')}`:'');
-  out.style.display='block';out.scrollIntoView({block:'nearest'});
+  out.style.display='block';
+  const st=document.getElementById('st');
+  let w=null;try{w=window.open(ZALO,'_blank');if(w)w.opener=null}catch{}
+  navigator.clipboard.writeText(sum.textContent)
+    .then(()=>{st.textContent=w?'Đã sao chép thông tin và mở Zalo của quán. Hãy dán (giữ ô chat → Dán, hoặc Ctrl+V) rồi gửi.':'Đã sao chép thông tin. Bấm “Mở Zalo của quán”, dán vào ô chat rồi gửi.'})
+    .catch(()=>{st.textContent='Bấm “Sao chép lại”, rồi mở Zalo của quán, dán vào ô chat và gửi.'});
+  out.scrollIntoView({block:'nearest'});
 });
 document.getElementById('copy').addEventListener('click',async e=>{
   try{await navigator.clipboard.writeText(sum.textContent);e.target.textContent='Đã sao chép'}catch{e.target.textContent='Hãy bôi đen và sao chép thủ công'}
